@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مكتبة ورق — متجر الكتب</title>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0f00;
+    --parchment: #f5edd6;
+    --cream: #faf6ec;
+    --gold: #c8922a;
+    --gold-light: #e8b84b;
+    --rust: #8b3a1a;
+    --sage: #5a7a5a;
+    --deep: #0d1f0d;
+    --muted: #7a6a50;
+    --border: #d4c4a0;
+    --shadow: rgba(26,15,0,0.15);
+  }
+ 
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+ 
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: block; }
+ 
+  /* ===== LOADER ===== */
+  #loader {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--deep);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity 0.6s;
+  }
+  #loader .logo-big {
+    font-family: 'Scheherazade New', serif;
+    font-size: 5rem; color: var(--gold);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  #loader p { color: var(--parchment); font-size: 1rem; margin-top: 1rem; opacity: 0.7; }
+  #loader .bar {
+    width: 200px; height: 3px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px; margin-top: 2rem; overflow: hidden;
+  }
+  #loader .bar-fill {
+    height: 100%; background: var(--gold);
+    animation: load 2s ease forwards;
+  }
+  @keyframes load { from{width:0} to{width:100%} }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+ 
+  /* ===== LOGIN ===== */
+  #login-screen {
+    background: var(--deep);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  #login-screen::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(200,146,42,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(139,58,26,0.2) 0%, transparent 50%);
+  }
+  .login-decor {
+    position: absolute; font-family: 'Scheherazade New', serif;
+    color: rgba(200,146,42,0.05); font-size: 20rem;
+    user-select: none; pointer-events: none;
+    top: -5rem; left: -3rem; line-height: 1;
+  }
+ 
+  .login-card {
+    position: relative; z-index: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(200,146,42,0.3);
+    border-radius: 20px;
+    padding: 3.5rem 3rem;
+    width: 100%; max-width: 440px;
+    backdrop-filter: blur(10px);
+    animation: fadeUp 0.6s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+ 
+  .login-logo {
+    text-align: center; margin-bottom: 2.5rem;
+  }
+  .login-logo .symbol {
+    font-family: 'Scheherazade New', serif;
+    font-size: 3.5rem; color: var(--gold); display: block;
+  }
+  .login-logo h1 {
+    font-size: 1.6rem; color: var(--parchment);
+    font-weight: 700; letter-spacing: 1px;
+  }
+  .login-logo p { color: var(--muted); font-size: 0.85rem; margin-top: 0.3rem; }
+ 
+  .form-group { margin-bottom: 1.4rem; }
+  .form-group label {
+    display: block; color: var(--parchment);
+    font-size: 0.85rem; margin-bottom: 0.5rem; font-weight: 600;
+    opacity: 0.8;
+  }
+  .form-group input {
+    width: 100%; padding: 0.9rem 1.2rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(200,146,42,0.25);
+    border-radius: 10px; color: var(--parchment);
+    font-family: 'Cairo', sans-serif; font-size: 0.95rem;
+    transition: all 0.3s;
+    direction: rtl;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--gold);
+    background: rgba(200,146,42,0.08);
+    box-shadow: 0 0 0 3px rgba(200,146,42,0.1);
+  }
+  .form-group input::placeholder { color: rgba(200,180,140,0.4); }
+ 
+  .btn-login {
+    width: 100%; padding: 1rem;
+    background: linear-gradient(135deg, var(--gold), var(--rust));
+    border: none; border-radius: 10px;
+    color: white; font-family: 'Cairo', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.3s;
+    margin-top: 0.5rem;
+    position: relative; overflow: hidden;
+  }
+  .btn-login::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .btn-login:hover::before { opacity: 1; }
+  .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(200,146,42,0.4); }
+  .btn-login span { position: relative; z-index: 1; }
+ 
+  .login-divider {
+    text-align: center; color: rgba(200,180,140,0.4);
+    font-size: 0.8rem; margin: 1.2rem 0;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .login-divider::before, .login-divider::after {
+    content: ''; flex: 1; height: 1px;
+    background: rgba(200,146,42,0.2);
+  }
+ 
+  .btn-guest {
+    width: 100%; padding: 0.8rem;
+    background: transparent;
+    border: 1px solid rgba(200,146,42,0.3);
+    border-radius: 10px; color: var(--muted);
+    font-family: 'Cairo', sans-serif; font-size: 0.9rem;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .btn-guest:hover {
+    border-color: var(--gold); color: var(--gold);
+    background: rgba(200,146,42,0.05);
+  }
+ 
+  .login-error {
+    background: rgba(139,58,26,0.2);
+    border: 1px solid rgba(139,58,26,0.5);
+    color: #ff9977; padding: 0.7rem 1rem;
+    border-radius: 8px; font-size: 0.85rem;
+    margin-bottom: 1rem; display: none; text-align: center;
+  }
+ 
+  /* ===== MAIN STORE ===== */
+  #store-screen { background: var(--cream); }
+ 
+  /* NAV */
+  nav {
+    background: var(--deep);
+    padding: 0 2rem;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .nav-inner {
+    max-width: 1300px; margin: 0 auto;
+    display: flex; align-items: center;
+    justify-content: space-between;
+    height: 68px; gap: 1.5rem;
+  }
+  .nav-logo {
+    font-family: 'Scheherazade New', serif;
+    font-size: 2rem; color: var(--gold);
+    text-decoration: none; white-space: nowrap;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .nav-logo span { font-family: 'Cairo', sans-serif; font-size: 1.1rem; color: var(--parchment); }
+ 
+  .nav-search {
+    flex: 1; max-width: 500px;
+    position: relative;
+  }
+  .nav-search input {
+    width: 100%; padding: 0.6rem 1.2rem 0.6rem 3rem;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(200,146,42,0.2);
+    border-radius: 25px; color: var(--parchment);
+    font-family: 'Cairo', sans-serif; font-size: 0.9rem;
+    direction: rtl; transition: all 0.3s;
+  }
+  .nav-search input:focus {
+    outline: none; border-color: var(--gold);
+    background: rgba(200,146,42,0.08);
+  }
+  .nav-search input::placeholder { color: rgba(200,180,140,0.4); }
+  .nav-search .search-icon {
+    position: absolute; left: 1rem; top: 50%;
+    transform: translateY(-50%); color: var(--muted); font-size: 1rem;
+  }
+ 
+  .nav-links { display: flex; align-items: center; gap: 0.5rem; }
+  .nav-links a {
+    color: rgba(245,237,214,0.7); text-decoration: none;
+    padding: 0.5rem 0.8rem; border-radius: 8px;
+    font-size: 0.85rem; transition: all 0.2s; white-space: nowrap;
+  }
+  .nav-links a:hover { color: var(--gold); background: rgba(200,146,42,0.1); }
+  .nav-links a.active { color: var(--gold); }
+ 
+  .nav-actions { display: flex; align-items: center; gap: 0.8rem; }
+  .nav-cart {
+    position: relative; cursor: pointer;
+    background: rgba(200,146,42,0.15);
+    border: 1px solid rgba(200,146,42,0.3);
+    border-radius: 10px; padding: 0.5rem 1rem;
+    color: var(--gold); font-size: 0.9rem;
+    transition: all 0.3s; white-space: nowrap;
+  }
+  .nav-cart:hover { background: rgba(200,146,42,0.25); }
+  .cart-count {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--rust); color: white;
+    border-radius: 50%; width: 18px; height: 18px;
+    font-size: 0.7rem; display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+  }
+  .nav-user {
+    display: flex; align-items: center; gap: 0.5rem;
+    color: var(--parchment); font-size: 0.85rem; cursor: pointer;
+    position: relative;
+  }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--rust));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.9rem; color: white;
+  }
+  .logout-btn {
+    background: none; border: none; color: rgba(200,180,140,0.5);
+    cursor: pointer; font-family: 'Cairo', sans-serif;
+    font-size: 0.8rem; padding: 0.3rem 0.6rem;
+    border-radius: 6px; transition: all 0.2s;
+  }
+  .logout-btn:hover { color: var(--rust); background: rgba(139,58,26,0.1); }
+ 
+  /* ADS BANNER */
+  .ads-banner {
+    background: linear-gradient(135deg, var(--deep) 0%, #1a2a0d 100%);
+    overflow: hidden; position: relative;
+  }
+  .ads-track {
+    display: flex; animation: scroll 25s linear infinite;
+    width: max-content;
+  }
+  .ads-track:hover { animation-play-state: paused; }
+  @keyframes scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .ad-item {
+    padding: 0.7rem 2rem; white-space: nowrap;
+    display: flex; align-items: center; gap: 0.8rem;
+    color: var(--parchment); font-size: 0.85rem;
+    border-left: 1px solid rgba(200,146,42,0.2);
+  }
+  .ad-item .tag {
+    background: var(--gold); color: var(--deep);
+    padding: 0.15rem 0.5rem; border-radius: 4px;
+    font-size: 0.7rem; font-weight: 700;
+  }
+  .ad-item a { color: var(--gold-light); text-decoration: none; }
+  .ad-item a:hover { text-decoration: underline; }
+ 
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--deep) 0%, #1a1a0a 60%, #0d1f0d 100%);
+    padding: 5rem 2rem; text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '📚';
+    position: absolute; font-size: 25rem; opacity: 0.03;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+  .hero h2 {
+    font-family: 'Scheherazade New', serif;
+    font-size: 3.5rem; color: var(--parchment);
+    line-height: 1.2; margin-bottom: 1rem;
+  }
+  .hero h2 em { color: var(--gold); font-style: normal; }
+  .hero p { color: rgba(245,237,214,0.6); font-size: 1.1rem; margin-bottom: 2rem; }
+  .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn-primary {
+    padding: 0.9rem 2.5rem;
+    background: linear-gradient(135deg, var(--gold), var(--rust));
+    border: none; border-radius: 50px; color: white;
+    font-family: 'Cairo', sans-serif; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.3s; text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(200,146,42,0.4); }
+  .btn-secondary {
+    padding: 0.9rem 2.5rem;
+    background: transparent;
+    border: 2px solid rgba(200,146,42,0.5);
+    border-radius: 50px; color: var(--gold);
+    font-family: 'Cairo', sans-serif; font-size: 1rem; font-weight: 600;
+    cursor: pointer; transition: all 0.3s; text-decoration: none;
+    display: inline-block;
+  }
+  .btn-secondary:hover { border-color: var(--gold); background: rgba(200,146,42,0.1); }
+ 
+  /* STATS */
+  .stats {
+    display: flex; justify-content: center; gap: 3rem;
+    padding: 2rem; background: rgba(200,146,42,0.05);
+    border-top: 1px solid rgba(200,146,42,0.15);
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat .num {
+    font-size: 2rem; font-weight: 900; color: var(--gold);
+    font-family: 'Scheherazade New', serif;
+  }
+  .stat .lbl { font-size: 0.85rem; color: var(--muted); }
+ 
+  /* MAIN LAYOUT */
+  .main-layout {
+    max-width: 1300px; margin: 0 auto;
+    padding: 2.5rem 2rem;
+    display: grid; grid-template-columns: 260px 1fr; gap: 2rem;
+  }
+ 
+  /* SIDEBAR */
+  .sidebar { position: sticky; top: 88px; align-self: start; }
+  .sidebar-card {
+    background: white; border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden; margin-bottom: 1.5rem;
+    box-shadow: 0 2px 15px var(--shadow);
+  }
+  .sidebar-card h3 {
+    padding: 1rem 1.2rem;
+    background: var(--ink); color: var(--parchment);
+    font-size: 0.9rem; font-weight: 700;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .cat-list { padding: 0.5rem 0; }
+  .cat-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.6rem 1.2rem; cursor: pointer;
+    transition: all 0.2s; font-size: 0.9rem;
+    border-right: 3px solid transparent;
+  }
+  .cat-item:hover { background: rgba(200,146,42,0.06); border-right-color: var(--gold); }
+  .cat-item.active { background: rgba(200,146,42,0.1); border-right-color: var(--gold); color: var(--rust); font-weight: 600; }
+  .cat-badge {
+    background: var(--parchment); color: var(--muted);
+    border-radius: 20px; padding: 0.1rem 0.5rem; font-size: 0.75rem;
+  }
+  .cat-item.active .cat-badge { background: var(--gold); color: white; }
+ 
+  .price-filter { padding: 1rem 1.2rem; }
+  .price-filter label { font-size: 0.85rem; color: var(--muted); display: block; margin-bottom: 0.5rem; }
+  .price-filter input[type=range] { width: 100%; accent-color: var(--gold); }
+  .price-vals { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+ 
+  /* AD SIDEBAR */
+  .ad-sidebar {
+    background: linear-gradient(135deg, var(--deep), #1a2a0d);
+    border-radius: 14px; padding: 1.5rem;
+    text-align: center; color: var(--parchment);
+    border: 1px solid rgba(200,146,42,0.3);
+  }
+  .ad-sidebar .ad-label {
+    font-size: 0.65rem; color: rgba(200,180,140,0.4);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.8rem;
+  }
+  .ad-sidebar h4 { font-size: 1.1rem; color: var(--gold); margin-bottom: 0.5rem; font-family: 'Scheherazade New', serif; }
+  .ad-sidebar p { font-size: 0.8rem; color: rgba(245,237,214,0.6); margin-bottom: 1rem; }
+  .ad-sidebar a {
+    display: inline-block; padding: 0.5rem 1.2rem;
+    background: var(--gold); color: var(--deep);
+    border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+    text-decoration: none; transition: all 0.2s;
+  }
+  .ad-sidebar a:hover { background: var(--gold-light); transform: translateY(-2px); }
+ 
+  /* PRODUCTS */
+  .products-area {}
+  .products-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem; flex-wrap: gap;
+  }
+  .products-header h2 { font-size: 1.5rem; color: var(--ink); }
+  .products-header h2 span { color: var(--muted); font-size: 1rem; font-weight: 400; }
+  .sort-select {
+    padding: 0.5rem 1rem; border: 1px solid var(--border);
+    border-radius: 8px; font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem; cursor: pointer; background: white;
+    color: var(--ink);
+  }
+ 
+  /* PROMO BANNER */
+  .promo-banner {
+    background: linear-gradient(135deg, var(--rust), #6b2a0d);
+    border-radius: 14px; padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap;
+    position: relative; overflow: hidden;
+  }
+  .promo-banner::before {
+    content: '✦'; position: absolute;
+    font-size: 8rem; color: rgba(255,255,255,0.04);
+    right: -1rem; top: -2rem;
+  }
+  .promo-banner h3 { color: white; font-size: 1.2rem; margin-bottom: 0.3rem; }
+  .promo-banner p { color: rgba(255,255,255,0.7); font-size: 0.85rem; }
+  .promo-banner a {
+    background: white; color: var(--rust);
+    padding: 0.6rem 1.5rem; border-radius: 25px;
+    font-weight: 700; text-decoration: none; font-size: 0.9rem;
+    white-space: nowrap; transition: all 0.2s;
+  }
+  .promo-banner a:hover { transform: scale(1.05); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+ 
+  /* BOOKS GRID */
+  .books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1.5rem;
+  }
+ 
+  .book-card {
+    background: white; border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden; transition: all 0.3s;
+    cursor: pointer; position: relative;
+    box-shadow: 0 2px 10px var(--shadow);
+  }
+  .book-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 35px rgba(200,146,42,0.2);
+    border-color: rgba(200,146,42,0.4);
+  }
+ 
+  .book-cover {
+    height: 220px; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 4rem; position: relative;
+    overflow: hidden;
+  }
+  .book-overlay {
+    position: absolute; inset: 0;
+    background: rgba(13,31,13,0.85);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0.6rem;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .book-card:hover .book-overlay { opacity: 1; }
+  .btn-add-cart {
+    background: var(--gold); color: var(--deep);
+    border: none; padding: 0.5rem 1.2rem;
+    border-radius: 20px; font-family: 'Cairo', sans-serif;
+    font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-add-cart:hover { background: var(--gold-light); transform: scale(1.05); }
+  .btn-preview {
+    background: transparent; color: white;
+    border: 1px solid rgba(255,255,255,0.4); padding: 0.4rem 1rem;
+    border-radius: 20px; font-family: 'Cairo', sans-serif;
+    font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-preview:hover { border-color: white; background: rgba(255,255,255,0.1); }
+ 
+  .badge {
+    position: absolute; top: 0.7rem; right: 0.7rem;
+    padding: 0.2rem 0.6rem; border-radius: 20px;
+    font-size: 0.7rem; font-weight: 700;
+  }
+  .badge-new { background: var(--sage); color: white; }
+  .badge-sale { background: var(--rust); color: white; }
+  .badge-best { background: var(--gold); color: var(--deep); }
+ 
+  .book-info { padding: 1rem; }
+  .book-cat { font-size: 0.7rem; color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .book-title { font-size: 0.95rem; font-weight: 700; margin: 0.3rem 0; color: var(--ink); line-height: 1.3; }
+  .book-author { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.7rem; }
+  .book-footer { display: flex; align-items: center; justify-content: space-between; }
+  .book-price { font-size: 1.1rem; font-weight: 900; color: var(--rust); }
+  .book-price .old { font-size: 0.8rem; color: var(--muted); text-decoration: line-through; font-weight: 400; margin-left: 0.3rem; }
+  .book-rating { color: var(--gold); font-size: 0.8rem; }
+ 
+  /* FEATURED BANNER */
+  .featured-banner {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, var(--deep), #1a1a0a);
+    border-radius: 16px; padding: 2rem 2.5rem;
+    display: flex; align-items: center; gap: 2rem;
+    border: 1px solid rgba(200,146,42,0.2);
+    margin-bottom: 1rem; flex-wrap: wrap;
+  }
+  .featured-banner .emoji { font-size: 5rem; flex-shrink: 0; }
+  .featured-banner h3 {
+    font-family: 'Scheherazade New', serif;
+    font-size: 1.8rem; color: var(--parchment); margin-bottom: 0.5rem;
+  }
+  .featured-banner p { color: rgba(245,237,214,0.6); font-size: 0.9rem; margin-bottom: 1rem; }
+  .featured-links { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+  .featured-links a {
+    padding: 0.4rem 1rem; border-radius: 20px;
+    font-size: 0.85rem; text-decoration: none; transition: all 0.2s;
+    font-weight: 600;
+  }
+  .featured-links a.main { background: var(--gold); color: var(--deep); }
+  .featured-links a.main:hover { background: var(--gold-light); }
+  .featured-links a.sec {
+    border: 1px solid rgba(200,146,42,0.4); color: var(--gold);
+  }
+  .featured-links a.sec:hover { background: rgba(200,146,42,0.1); }
+ 
+  /* CART TOAST */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--deep); color: var(--parchment);
+    padding: 0.8rem 2rem; border-radius: 50px;
+    border: 1px solid rgba(200,146,42,0.4);
+    font-size: 0.9rem; z-index: 999;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex; align-items: center; gap: 0.5rem;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast .gold { color: var(--gold); }
+ 
+  /* FOOTER */
+  footer {
+    background: var(--deep); color: var(--parchment);
+    padding: 3rem 2rem 1.5rem;
+    margin-top: 3rem;
+  }
+  .footer-grid {
+    max-width: 1300px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem; margin-bottom: 2rem;
+  }
+  .footer-brand .logo { font-family: 'Scheherazade New', serif; font-size: 2.5rem; color: var(--gold); }
+  .footer-brand p { font-size: 0.85rem; color: rgba(245,237,214,0.5); margin-top: 0.5rem; line-height: 1.6; }
+  .footer-col h4 { color: var(--gold); font-size: 0.9rem; margin-bottom: 1rem; }
+  .footer-col a {
+    display: block; color: rgba(245,237,214,0.5); text-decoration: none;
+    font-size: 0.85rem; margin-bottom: 0.5rem; transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--gold); }
+  .footer-bottom {
+    border-top: 1px solid rgba(200,146,42,0.15);
+    padding-top: 1.5rem; text-align: center;
+    font-size: 0.8rem; color: rgba(245,237,214,0.3);
+  }
+ 
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: white; border-radius: 20px;
+    max-width: 500px; width: 100%;
+    padding: 2.5rem; position: relative;
+    transform: scale(0.9); transition: transform 0.3s;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-overlay.open .modal { transform: scale(1); }
+  .modal-close {
+    position: absolute; top: 1.2rem; left: 1.2rem;
+    background: var(--parchment); border: none;
+    width: 32px; height: 32px; border-radius: 50%;
+    cursor: pointer; font-size: 1rem; color: var(--muted);
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: var(--border); color: var(--ink); }
+  .modal-book-emoji { font-size: 5rem; text-align: center; display: block; margin-bottom: 1rem; }
+  .modal h3 { font-size: 1.5rem; margin-bottom: 0.3rem; }
+  .modal .modal-author { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+  .modal .modal-desc { font-size: 0.9rem; color: #555; line-height: 1.7; margin-bottom: 1.5rem; }
+  .modal .modal-price { font-size: 2rem; font-weight: 900; color: var(--rust); margin-bottom: 1rem; }
+  .modal .btn-primary { width: 100%; text-align: center; border: none; padding: 0.9rem; border-radius: 10px; font-size: 1rem; }
+ 
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .main-layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 600px) {
+    .hero h2 { font-size: 2.2rem; }
+    .nav-inner { gap: 0.8rem; }
+    .nav-search { max-width: none; }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- LOADER -->
+<div id="loader">
+  <div class="logo-big">ورق</div>
+  <p>مكتبتك الإلكترونية الأولى</p>
+  <div class="bar"><div class="bar-fill"></div></div>
+</div>
+ 
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-screen" class="screen active">
+  <div class="login-decor">ورق</div>
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="symbol">📚</span>
+      <h1>مكتبة ورق</h1>
+      <p>اكتشف عالماً من المعرفة</p>
+    </div>
+    <div class="login-error" id="login-error">البريد أو كلمة المرور غير صحيحة</div>
+    <div class="form-group">
+      <label>البريد الإلكتروني</label>
+      <input type="email" id="email-input" placeholder="example@mail.com" value="demo@warag.com">
+    </div>
+    <div class="form-group">
+      <label>كلمة المرور</label>
+      <input type="password" id="pass-input" placeholder="••••••••" value="1234">
+    </div>
+    <button class="btn-login" onclick="doLogin()"><span>دخول إلى المكتبة ✦</span></button>
+    <div class="login-divider">أو</div>
+    <button class="btn-guest" onclick="enterAsGuest()">تصفح كزائر</button>
+    <p style="text-align:center;margin-top:1rem;font-size:0.75rem;color:rgba(200,180,140,0.4)">
+      للتجربة: demo@warag.com / 1234
+    </p>
+  </div>
+</div>
+ 
+<!-- ===== STORE SCREEN ===== -->
+<div id="store-screen" class="screen">
+ 
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="#" class="nav-logo" onclick="scrollTop()">📚 <span>مكتبة ورق</span></a>
+      <div class="nav-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="ابحث عن كتاب، مؤلف..." id="search-input" oninput="filterBooks()">
+      </div>
+      <div class="nav-links">
+        <a href="#" class="active" onclick="showCat('all')">الرئيسية</a>
+        <a href="#" onclick="showCat('روايات')">روايات</a>
+        <a href="#" onclick="showCat('تطوير ذات')">تطوير الذات</a>
+        <a href="#" onclick="showCat('علوم')">علوم</a>
+        <a href="https://www.goodreads.com" target="_blank">Goodreads ↗</a>
+      </div>
+      <div class="nav-actions">
+        <div class="nav-cart" onclick="showCart()">
+          🛒 السلة
+          <span class="cart-count" id="cart-count">0</span>
+        </div>
+        <div class="nav-user">
+          <div class="avatar" id="user-avatar">م</div>
+          <span id="user-name">مستخدم</span>
+          <button class="logout-btn" onclick="doLogout()">خروج</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+ 
+  <!-- ADS TICKER -->
+  <div class="ads-banner">
+    <div class="ads-track" id="ads-track">
+      <div class="ad-item"><span class="tag">عرض</span> خصم 30% على روايات نجيب محفوظ — <a href="https://en.wikipedia.org/wiki/Naguib_Mahfouz" target="_blank">اعرف المزيد</a></div>
+      <div class="ad-item"><span class="tag">جديد</span> وصل حديثاً: "الحياة أمامها" لرومان غاري — <a href="#" onclick="showCat('روايات')">تصفح</a></div>
+      <div class="ad-item"><span class="tag">مجاني</span> شحن مجاني للطلبات فوق 150 ريال</div>
+      <div class="ad-item"><span class="tag">تحدي</span> تحدي القراءة 2026 — اقرأ 24 كتاباً هذه السنة</div>
+      <div class="ad-item"><span class="tag">شراكة</span> اشترك في <a href="https://www.goodreads.com" target="_blank">Goodreads</a> وتابع قراءاتك</div>
+      <div class="ad-item"><span class="tag">عرض</span> خصم 30% على روايات نجيب محفوظ — <a href="https://en.wikipedia.org/wiki/Naguib_Mahfouz" target="_blank">اعرف المزيد</a></div>
+      <div class="ad-item"><span class="tag">جديد</span> وصل حديثاً: "الحياة أمامها" لرومان غاري — <a href="#" onclick="showCat('روايات')">تصفح</a></div>
+      <div class="ad-item"><span class="tag">مجاني</span> شحن مجاني للطلبات فوق 150 ريال</div>
+      <div class="ad-item"><span class="tag">تحدي</span> تحدي القراءة 2026 — اقرأ 24 كتاباً هذه السنة</div>
+    </div>
+  </div>
+ 
+  <!-- HERO -->
+  <div class="hero" id="hero-section">
+    <div class="hero-content">
+      <h2>عالم من الكتب<br>بين <em>يديك</em></h2>
+      <p>أكثر من ٥٠٠٠ كتاب عربي وعالمي في مكان واحد — تصفح، اكتشف، واقرأ</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="scrollToBooks()">تصفح الكتب</button>
+        <a href="https://www.goodreads.com/list/show/264.Best_Books_Ever" target="_blank" class="btn-secondary">أفضل الكتب عالمياً ↗</a>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat"><div class="num">٥٠٠٠+</div><div class="lbl">كتاب متاح</div></div>
+    <div class="stat"><div class="num">٢٠٠+</div><div class="lbl">مؤلف عربي</div></div>
+    <div class="stat"><div class="num">٤.٨</div><div class="lbl">متوسط التقييم</div></div>
+    <div class="stat"><div class="num">١٢٠٠٠+</div><div class="lbl">قارئ راضٍ</div></div>
+  </div>
+ 
+  <!-- MAIN LAYOUT -->
+  <div class="main-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <h3>📂 التصنيفات</h3>
+        <div class="cat-list" id="cat-list">
+          <div class="cat-item active" onclick="showCat('all', this)">جميع الكتب <span class="cat-badge">٢٤</span></div>
+          <div class="cat-item" onclick="showCat('روايات', this)">روايات <span class="cat-badge">٨</span></div>
+          <div class="cat-item" onclick="showCat('تطوير ذات', this)">تطوير الذات <span class="cat-badge">٥</span></div>
+          <div class="cat-item" onclick="showCat('علوم', this)">علوم وتكنولوجيا <span class="cat-badge">٤</span></div>
+          <div class="cat-item" onclick="showCat('تاريخ', this)">تاريخ وحضارة <span class="cat-badge">٤</span></div>
+          <div class="cat-item" onclick="showCat('فلسفة', this)">فلسفة <span class="cat-badge">٣</span></div>
+        </div>
+      </div>
+ 
+      <div class="sidebar-card">
+        <h3>💰 نطاق السعر</h3>
+        <div class="price-filter">
+          <label>حتى: <strong id="price-val">٢٠٠</strong> ريال</label>
+          <input type="range" min="10" max="200" value="200" oninput="filterByPrice(this.value)">
+          <div class="price-vals"><span>١٠</span><span>٢٠٠</span></div>
+        </div>
+      </div>
+ 
+      <!-- SIDEBAR AD -->
+      <div class="ad-sidebar">
+        <div class="ad-label">إعلان مدفوع</div>
+        <h4>📖 اشتراك مميز</h4>
+        <p>اقرأ بلا حدود مع ورق برو — أكثر من ١٠٠٠ كتاب إلكتروني مجاناً</p>
+        <a href="https://www.amazon.com/kindle-unlimited" target="_blank">اشترك الآن ↗</a>
+      </div>
+    </aside>
+ 
+    <!-- PRODUCTS -->
+    <div class="products-area">
+      <!-- PROMO -->
+      <div class="promo-banner">
+        <div>
+          <h3>🔥 عروض الأسبوع</h3>
+          <p>خصومات تصل إلى ٤٠% على أبرز العناوين — لوقت محدود فقط</p>
+        </div>
+        <a href="https://www.neelwafurat.com" target="_blank">تسوق في نيل وفرات ↗</a>
+      </div>
+ 
+      <!-- FEATURED -->
+      <div class="featured-banner">
+        <div class="emoji">🏆</div>
+        <div>
+          <h3>اختيارات المحررين لـ 2026</h3>
+          <p>أكثر الكتب تأثيراً هذا العام بحسب فريق التحرير لدينا</p>
+          <div class="featured-links">
+            <a href="https://www.goodreads.com/choiceawards/best-books-2025" target="_blank" class="main">جوائز Goodreads 2025 ↗</a>
+            <a href="https://www.neelwafurat.com" target="_blank" class="sec">نيل وفرات ↗</a>
+            <a href="https://ketabcity.com" target="_blank" class="sec">مكتبة كتاب ↗</a>
+          </div>
+        </div>
+      </div>
+ 
+      <!-- HEADER -->
+      <div class="products-header">
+        <h2 id="section-title">جميع الكتب <span id="count-label">(٢٤ كتاب)</span></h2>
+        <select class="sort-select" onchange="sortBooks(this.value)">
+          <option value="default">الترتيب الافتراضي</option>
+          <option value="price-asc">السعر: الأقل أولاً</option>
+          <option value="price-desc">السعر: الأعلى أولاً</option>
+          <option value="rating">الأعلى تقييماً</option>
+        </select>
+      </div>
+ 
+      <!-- BOOKS -->
+      <div class="books-grid" id="books-grid"></div>
+    </div>
+  </div>
+ 
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">📚 ورق</div>
+        <p>مكتبتك الإلكترونية الأولى — نحن نؤمن أن الكتاب الجيد يغير حياة.</p>
+      </div>
+      <div class="footer-col">
+        <h4>روابط سريعة</h4>
+        <a href="#" onclick="showCat('all')">جميع الكتب</a>
+        <a href="#" onclick="showCat('روايات')">روايات</a>
+        <a href="#" onclick="showCat('علوم')">علوم</a>
+        <a href="#" onclick="showCart()">سلة المشتريات</a>
+      </div>
+      <div class="footer-col">
+        <h4>مواقع شريكة</h4>
+        <a href="https://www.goodreads.com" target="_blank">Goodreads ↗</a>
+        <a href="https://www.neelwafurat.com" target="_blank">نيل وفرات ↗</a>
+        <a href="https://www.hindawi.org" target="_blank">مؤسسة هنداوي ↗</a>
+        <a href="https://ketabcity.com" target="_blank">كتاب سيتي ↗</a>
+      </div>
+      <div class="footer-col">
+        <h4>تواصل معنا</h4>
+        <a href="mailto:hello@warag.com">hello@warag.com</a>
+        <a href="https://twitter.com" target="_blank">تويتر / X ↗</a>
+        <a href="https://instagram.com" target="_blank">إنستغرام ↗</a>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 مكتبة ورق — جميع الحقوق محفوظة</div>
+  </footer>
+</div>
+ 
+<!-- BOOK MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="book-modal">
+    <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    <span class="modal-book-emoji" id="modal-emoji"></span>
+    <h3 id="modal-title"></h3>
+    <p class="modal-author" id="modal-author"></p>
+    <p class="modal-desc" id="modal-desc"></p>
+    <div class="modal-price" id="modal-price"></div>
+    <button class="btn-primary" id="modal-btn" onclick="addFromModal()">أضف إلى السلة 🛒</button>
+  </div>
+</div>
+ 
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="gold">✓</span> <span id="toast-msg">تمت الإضافة للسلة</span>
+</div>
+ 
+<script>
+// ===== DATA =====
+const BOOKS = [
+  { id:1, title:"أولاد حارتنا", author:"نجيب محفوظ", cat:"روايات", price:85, oldPrice:120, emoji:"📖", rating:4.9, badge:"best", desc:"رواية استعارية عظيمة تروي تاريخ البشرية من خلال حارة مصرية واحدة." },
+  { id:2, title:"عادات العقل الناجح", author:"ستيفن كوفي", cat:"تطوير ذات", price:95, oldPrice:null, emoji:"🧠", rating:4.8, badge:"best", desc:"العادات السبع للناس الأكثر فاعلية — من أكثر كتب التنمية البشرية مبيعاً في العالم." },
+  { id:3, title:"موجز تاريخ العالم", author:"يوفال نوح هراري", cat:"تاريخ", price:130, oldPrice:160, emoji:"🌍", rating:4.7, badge:"sale", desc:"رحلة مذهلة عبر تاريخ البشرية من الإنسان الأول حتى العصر الحديث." },
+  { id:4, title:"كيف يفكر الثراء", author:"نابوليون هيل", cat:"تطوير ذات", price:60, oldPrice:80, emoji:"💡", rating:4.6, badge:"sale", desc:"مبادئ النجاح المالي المستخلصة من مقابلات مع أغنى رجال أمريكا." },
+  { id:5, title:"الكون في قشرة جوز", author:"ستيفن هوكينج", cat:"علوم", price:110, oldPrice:null, emoji:"🌌", rating:4.8, badge:"new", desc:"الفيزياء النظرية بأسلوب مبسط ومصور من العقل العلمي الأكبر في القرن العشرين." },
+  { id:6, title:"١٩٨٤", author:"جورج أورويل", cat:"روايات", price:75, oldPrice:null, emoji:"📕", rating:4.9, badge:"best", desc:"الرواية الديستوبية الأشهر في التاريخ — مراقبة، سيطرة، وحرية." },
+  { id:7, title:"فن اللامبالاة", author:"مارك مانسون", cat:"تطوير ذات", price:88, oldPrice:105, emoji:"🎯", rating:4.5, badge:"sale", desc:"نهج مضاد للإيجابية السامة — كيف تعيش حياة أفضل بمشاكل أقل." },
+  { id:8, title:"الخيميائي", author:"باولو كويلو", cat:"روايات", price:70, oldPrice:null, emoji:"✨", rating:4.7, badge:null, desc:"رحلة الشاب سانتياغو نحو كنزه الشخصي — قصة عن الأحلام والقدر." },
+  { id:9, title:"مختصر الفلسفة", author:"برتراند راسل", cat:"فلسفة", price:120, oldPrice:150, emoji:"🤔", rating:4.6, badge:"new", desc:"جولة شاملة في تاريخ الفلسفة الغربية من اليونان حتى العصر الحديث." },
+  { id:10, title:"ثروة الأمم", author:"آدم سميث", cat:"تاريخ", price:140, oldPrice:null, emoji:"💰", rating:4.5, badge:null, desc:"الكتاب المؤسس لعلم الاقتصاد الحديث والرأسمالية." },
+  { id:11, title:"ألف شمس مشرقة", author:"خالد حسيني", cat:"روايات", price:90, oldPrice:110, emoji:"☀️", rating:4.8, badge:"sale", desc:"قصة امرأتين في أفغانستان — صداقة، صمود، وأمل رغم كل شيء." },
+  { id:12, title:"DNA السر", author:"ريتشارد داوكينز", cat:"علوم", price:105, oldPrice:null, emoji:"🔬", rating:4.6, badge:"new", desc:"كيف تعمل الجينات وتشكل الكائنات الحية — من أكثر كتب العلوم إثارة." },
+  { id:13, title:"المختار من كتب الفلاسفة", author:"ويل ديورانت", cat:"فلسفة", price:115, oldPrice:140, emoji:"📜", rating:4.7, badge:"sale", desc:"أفضل ما كتب الفلاسفة العظام في مجلد واحد مقروء للجميع." },
+  { id:14, title:"الإنسان يبحث عن معنى", author:"فيكتور فرانكل", cat:"فلسفة", price:78, oldPrice:null, emoji:"🌅", rating:4.9, badge:"best", desc:"شهادة مؤلمة ومُلهمة من معسكرات الاعتقال النازية." },
+  { id:15, title:"عمر الأزمنة", author:"جرجي زيدان", cat:"تاريخ", price:95, oldPrice:null, emoji:"🕌", rating:4.5, badge:null, desc:"روايات تاريخية عن الحضارة العربية الإسلامية في أوج ازدهارها." },
+  { id:16, title:"التفكير السريع والبطيء", author:"دانيال كانيمان", cat:"علوم", price:125, oldPrice:155, emoji:"⚡", rating:4.7, badge:"new", desc:"كيف يتخذ الدماغ قراراته — علم النفس المعرفي بأسلوب رائع." },
+];
+ 
+// ===== STATE =====
+let cart = [];
+let currentUser = null;
+let currentCat = 'all';
+let currentMax = 200;
+let activeBook = null;
+ 
+// ===== LOADER =====
+setTimeout(() => {
+  document.getElementById('loader').style.opacity = '0';
+  setTimeout(() => { document.getElementById('loader').style.display = 'none'; }, 600);
+}, 2200);
+ 
+// ===== LOGIN =====
+function doLogin() {
+  const email = document.getElementById('email-input').value.trim();
+  const pass = document.getElementById('pass-input').value.trim();
+  const err = document.getElementById('login-error');
+  err.style.display = 'none';
+ 
+  if (!email || !pass) { err.textContent = 'يرجى ملء جميع الحقول'; err.style.display = 'block'; return; }
+  if (email === 'demo@warag.com' && pass === '1234') {
+    currentUser = { name: 'محمد', avatar: 'م' };
+    enterStore();
+  } else {
+    err.textContent = 'البريد أو كلمة المرور غير صحيحة';
+    err.style.display = 'block';
+  }
+}
+ 
+function enterAsGuest() {
+  currentUser = { name: 'زائر', avatar: 'ز' };
+  enterStore();
+}
+ 
+function enterStore() {
+  document.getElementById('login-screen').classList.remove('active');
+  document.getElementById('store-screen').classList.add('active');
+  document.getElementById('user-name').textContent = currentUser.name;
+  document.getElementById('user-avatar').textContent = currentUser.avatar;
+  renderBooks();
+}
+ 
+function doLogout() {
+  document.getElementById('store-screen').classList.remove('active');
+  document.getElementById('login-screen').classList.add('active');
+  cart = []; updateCartCount();
+}
+ 
+// ===== BOOKS =====
+function getFiltered() {
+  return BOOKS.filter(b => {
+    const matchCat = currentCat === 'all' || b.cat === currentCat;
+    const matchPrice = b.price <= currentMax;
+    const query = document.getElementById('search-input')?.value.toLowerCase() || '';
+    const matchSearch = !query || b.title.includes(query) || b.author.includes(query) || b.cat.includes(query);
+    return matchCat && matchPrice && matchSearch;
+  });
+}
+ 
+function renderBooks(books) {
+  const grid = document.getElementById('books-grid');
+  const list = books || getFiltered();
+  document.getElementById('count-label').textContent = `(${list.length} كتاب)`;
+ 
+  grid.innerHTML = list.map(b => `
+    <div class="book-card" onclick="openModal(${b.id})">
+      <div class="book-cover" style="background:${getCoverColor(b.cat)}">
+        <span style="filter:drop-shadow(0 4px 8px rgba(0,0,0,0.3))">${b.emoji}</span>
+        <div class="book-overlay">
+          <button class="btn-add-cart" onclick="event.stopPropagation();addToCart(${b.id})">🛒 أضف للسلة</button>
+          <button class="btn-preview" onclick="event.stopPropagation();openModal(${b.id})">معاينة سريعة</button>
+        </div>
+        ${b.badge ? `<span class="badge badge-${b.badge}">${getBadgeText(b.badge)}</span>` : ''}
+      </div>
+      <div class="book-info">
+        <div class="book-cat">${b.cat}</div>
+        <div class="book-title">${b.title}</div>
+        <div class="book-author">${b.author}</div>
+        <div class="book-footer">
+          <div class="book-price">
+            ${b.price} ر.س
+            ${b.oldPrice ? `<span class="old">${b.oldPrice}</span>` : ''}
+          </div>
+          <div class="book-rating">★ ${b.rating}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+ 
+function getCoverColor(cat) {
+  const map = {
+    'روايات':'linear-gradient(135deg,#2d1a4a,#4a2d1a)',
+    'تطوير ذات':'linear-gradient(135deg,#1a3a2d,#2d4a1a)',
+    'علوم':'linear-gradient(135deg,#1a2d4a,#1a1a3a)',
+    'تاريخ':'linear-gradient(135deg,#4a2a1a,#3a1a1a)',
+    'فلسفة':'linear-gradient(135deg,#1a1a1a,#2a2a3a)',
+  };
+  return map[cat] || 'linear-gradient(135deg,#1a1a2a,#2a1a2a)';
+}
+ 
+function getBadgeText(b) {
+  return {new:'جديد',sale:'خصم',best:'الأفضل'}[b]||b;
+}
+ 
+function showCat(cat, el) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const names = {all:'جميع الكتب',روايات:'روايات','تطوير ذات':'تطوير الذات',علوم:'علوم وتكنولوجيا',تاريخ:'تاريخ وحضارة',فلسفة:'فلسفة'};
+  document.getElementById('section-title').innerHTML = (names[cat]||cat) + ' <span id="count-label"></span>';
+  renderBooks();
+  scrollToBooks();
+}
+ 
+function filterBooks() { renderBooks(); }
+function filterByPrice(val) {
+  currentMax = parseInt(val);
+  document.getElementById('price-val').textContent = val;
+  renderBooks();
+}
+ 
+function sortBooks(val) {
+  let list = getFiltered();
+  if (val === 'price-asc') list.sort((a,b) => a.price-b.price);
+  else if (val === 'price-desc') list.sort((a,b) => b.price-a.price);
+  else if (val === 'rating') list.sort((a,b) => b.rating-a.rating);
+  renderBooks(list);
+}
+ 
+// ===== CART =====
+function addToCart(id) {
+  const book = BOOKS.find(b => b.id === id);
+  if (!book) return;
+  cart.push(book);
+  updateCartCount();
+  showToast(`✓ "${book.title}" أُضيف للسلة`);
+}
+ 
+function updateCartCount() {
+  document.getElementById('cart-count').textContent = cart.length;
+}
+ 
+function showCart() {
+  if (cart.length === 0) { showToast('السلة فارغة — أضف كتباً أولاً 📚'); return; }
+  const total = cart.reduce((s,b) => s+b.price, 0);
+  const names = cart.map(b => `• ${b.title}`).join('\n');
+  alert(`🛒 سلتك:\n${names}\n\nالإجمالي: ${total} ر.س`);
+}
+ 
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+ 
+// ===== MODAL =====
+function openModal(id) {
+  activeBook = BOOKS.find(b => b.id === id);
+  if (!activeBook) return;
+  document.getElementById('modal-emoji').textContent = activeBook.emoji;
+  document.getElementById('modal-title').textContent = activeBook.title;
+  document.getElementById('modal-author').textContent = `✍️ ${activeBook.author} — ${activeBook.cat}`;
+  document.getElementById('modal-desc').textContent = activeBook.desc;
+  document.getElementById('modal-price').textContent = `${activeBook.price} ر.س`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+ 
+function addFromModal() {
+  if (activeBook) { addToCart(activeBook.id); closeModalBtn(); }
+}
+ 
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModalBtn();
+}
+ 
+function closeModalBtn() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+ 
+// ===== UTILS =====
+function scrollTop() { window.scrollTo({top:0, behavior:'smooth'}); }
+function scrollToBooks() {
+  document.querySelector('.main-layout')?.scrollIntoView({behavior:'smooth', block:'start'});
+}
+ 
+// Enter key login
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('login-screen').classList.contains('active')) doLogin();
+});
+</script>
+</body>
+</html>
